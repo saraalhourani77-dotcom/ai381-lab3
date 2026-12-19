@@ -18,3 +18,9 @@ infra/*.tfstate*
 infra/backend.hcl
 infra/terraform.tfvars
 infra/tfplan
+
+# Lab 5 local Terraform state & plan artifacts
+infra-local/terraform.tfstate
+infra-local/terraform.tfstate.backup
+infra-local/terraform.tfvars
+infra-local/tfplan
