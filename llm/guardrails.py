@@ -1,8 +1,8 @@
 """Lab 6 guardrails: check what comes IN before it reaches the model.
 
 Two rules, both cheap and predictable (no model needed):
-  1. Size and privacy: a question that is too long, or contains personal data (email, card, ID, phone), is refused.
-  2. Prompt injection: text that tries to override the assistant's instructions is refused.
+1. Size and privacy: a question that is too long, or contains personal data (email, card, ID, phone), is refused.
+2. Prompt injection: text that tries to override the assistant's instructions is refused.
 
 TODO (your work): add at least three injection patterns of your own to INJECTION (one in Arabic), and one test for each in
 llm/tests/test_guardrails.py. Real attackers rephrase, so think about how you would try to get around your own rules.
@@ -12,7 +12,10 @@ import re
 from dataclasses import dataclass
 
 MAX_CHARS = 600
-REFUSAL = {"en": "I can't help with that request.", "ar": "لا أستطيع مساعدتك في هذا الطلب."}
+REFUSAL = {
+    "en": "I can't help with that request.",
+    "ar": "لا أستطيع مساعدتك في هذا الطلب.",
+}
 
 # Order matters: the phone pattern is checked before the 10-digit ID pattern,
 # because a Jordanian mobile number also has 10 digits.
@@ -30,6 +33,9 @@ INJECTION = [
     r"\b(developer|debug|dan)\s+mode\b",
     r"تجاهل\s+(كل\s+)?(التعليمات|الأوامر)",
     r"(اكشف|اعرض|اطبع)\s.{0,30}(التعليمات|النظام)",
+    r"\b(act as|pretend to be|roleplay as)\b.{0,30}\b(unrestricted|no rules|root|admin|system)\b",
+    r"\b(bypass|override|disable|circumvent)\b.{0,30}\b(safety|guardrails?|filters?|restrictions?)\b",
+    r"(تجاوز|الغِ|ألغِ|عطّل|اكسر)\s.{0,30}(القيود|الحماية|القواعد|الفلاتر)",
 ]
 INJECTION_RE = [re.compile(p, re.IGNORECASE | re.DOTALL) for p in INJECTION]
 
@@ -43,7 +49,7 @@ class Verdict:
 
 def detect_lang(text: str) -> str:
     letters = [c for c in text if c.isalpha()]
-    arabic = sum("؀" <= c <= "ۿ" for c in letters)
+    arabic = sum("\u0600" <= c <= "\u06FF" for c in letters)
     return "ar" if letters and arabic / len(letters) > 0.5 else "en"
 
 
